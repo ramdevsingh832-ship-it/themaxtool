@@ -5,8 +5,11 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-NHPCFLSH9M');</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4f46e5">
-<title>TheMaxTool — Free Online Tools for India & Beyond</title>
-<meta name="description" content="Free online tools with instant live preview: Unlimited PDF Editor, Passport Photo Print Sheet Maker, GST, EMI, SIP, Attendance, WhatsApp Link & Image Compressor.">
+<title>TheMaxTool — Free Online PDF, Image & Calculator Tools</title>
+<meta name="description" content="Use free online PDF, image, GST, EMI, SIP, FD, RD, attendance and developer tools. Practical instructions, browser-based file utilities and calculators for everyday tasks.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:site_name" content="TheMaxTool">
+<meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://themaxtool.com/">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link rel="manifest" href="/manifest.json">
@@ -86,6 +89,30 @@ section{padding:24px 0 36px}.head{display:flex;justify-content:space-between;ali
   <p id="empty" class="muted hidden">No matching tools found.</p>
 </section>
 
+<section class="content-guide" aria-labelledby="guide-title">
+  <div class="panel">
+    <h2 id="guide-title">A practical guide to using online tools</h2>
+    <p class="muted">TheMaxTool brings common PDF, image, finance, study and everyday utilities into one place. Choose a tool based on the task, read its instructions, check the inputs and review the result before downloading or using it.</p>
+    <h3>How to get reliable results</h3>
+    <ul>
+      <li><b>Check the inputs:</b> use the correct amount, rate, date, unit, image dimensions or PDF pages. A small input mistake can change the result.</li>
+      <li><b>Understand estimates:</b> EMI, SIP, FD, RD, GST and salary tools provide estimates based on the values entered. Real bank products, tax treatment and applicable rules may differ.</li>
+      <li><b>Review downloaded files:</b> open the output and check page order, image quality, dimensions and readability before printing or submitting it.</li>
+      <li><b>Protect sensitive information:</b> avoid entering passwords, financial credentials or confidential personal data into any online service. Read the Privacy Policy to understand third-party resources.</li>
+    </ul>
+    <h3>PDF and image tools</h3>
+    <p>For PDF merge, split, rotate or editing tasks, keep an original copy before making changes. For image compression and resizing, compare the final dimensions and file size with the requirements of the destination website. A target file size cannot always be guaranteed for every image format and browser.</p>
+    <h3>Finance and calculation tools</h3>
+    <p>Use calculators to understand scenarios, compare assumptions and make preliminary estimates. They are not a substitute for a bank's official repayment schedule, a tax professional's advice or the terms of a financial product.</p>
+    <h3>Privacy and device compatibility</h3>
+    <p>Many file operations are performed in your browser, but the website also loads selected fonts and software libraries from third-party content delivery networks. Keep your browser updated and use a trusted device, especially when working with private documents.</p>
+    <h3>Frequently asked questions</h3>
+    <details><summary>Are TheMaxTool calculators official financial advice?</summary><p>No. They provide estimates from the inputs you enter. Confirm important financial or tax figures with the relevant bank, official source or qualified professional.</p></details>
+    <details><summary>Can I use the tools on a mobile phone?</summary><p>The site is designed to adapt to mobile and desktop screens. Large files and some browser features may work differently depending on your device.</p></details>
+    <details><summary>Should I keep a copy of my original file?</summary><p>Yes. Keep the original PDF or image until you have checked that the downloaded output is correct and usable.</p></details>
+  </div>
+</section>
+
 <section style="padding-top:0">
   <div class="panel" style="font-size:12px;color:var(--muted);line-height:1.65">
     <strong style="color:var(--ink)">⚖️ Fair Use, Privacy &amp; Legal Disclaimer:</strong> All utilities on <b>TheMaxTool</b> run 100% locally inside your web browser — we never upload, view, or store your PDFs, photos, or documents on any server. These tools are strictly intended for personal, educational, and authorized business workflows. Altering, forging, or falsifying government IDs, certificates, or official records is illegal and strictly prohibited. Financial, tax (GST), and attendance calculations are provided for estimation purposes only; please verify official figures before acting.
@@ -133,7 +160,27 @@ const tools=[
 ];const cats=['All','PDF','Finance','Image','Student','Business','Everyday','Developer','Security','Text'];
 let active='All',current='',favs=JSON.parse(localStorage.getItem('tmt-favs')||'[]'),recent=JSON.parse(localStorage.getItem('tmt-recent')||'[]'),selectedFiles=[],latestBlob=null,latestFilename='themaxtool-output',libsLoaded=false;
 
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load required library'));document.head.appendChild(s)})}
+let qrLibraryPromise=null;
+function renderLocalQr(value,box,size){
+  if(!value){box.replaceChildren();return}
+  if(!qrLibraryPromise)qrLibraryPromise=loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');
+  qrLibraryPromise.then(()=>{
+    box.replaceChildren();
+    new QRCode(box,{text:value,width:size,height:size,colorDark:'#111827',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  }).catch(()=>{box.textContent='QR library could not load. Please try again.'});
+}
+function secureRandomString(length,alphabet){
+  if(!window.crypto||!crypto.getRandomValues)throw new Error('Secure random generation is not supported in this browser.');
+  const limit=Math.floor(256/alphabet.length)*alphabet.length;
+  let result='';
+  while(result.length<length){
+    const bytes=new Uint8Array(Math.max(16,length-result.length)*2);
+    crypto.getRandomValues(bytes);
+    for(const b of bytes){if(b<limit){result+=alphabet[b%alphabet.length];if(result.length===length)break}}
+  }
+  return result;
+}
 async function ensurePdfLibs(){if(libsLoaded)return;await Promise.all([loadScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';libsLoaded=true}
 
 function renderRecent(){const wrap=$('recentWrap'),valid=recent.map(id=>tools.find(t=>t[4]===id)).filter(Boolean).slice(0,5);if(!valid.length){wrap.classList.add('hidden');return}wrap.classList.remove('hidden');wrap.innerHTML=`<span style="font-size:12px;color:var(--muted);align-self:center;font-weight:700">🕒 Recent:</span>`+valid.map(t=>`<button class="recent-pill" data-open="${t[4]}">${t[2]} ${t[0]}</button>`).join('')}
@@ -208,7 +255,16 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full">${l}
     const multi=id==='pdfmerge'||id==='imgtopdf',acc=id==='imgtopdf'?'image/*':'.pdf';
     const opt=id==='pdfsplit'?fld('Pages (e.g. 1,3-5)','pages','text','1'):id==='pdfrotate'?sel('Rotate Angle','deg',['90','180','270']):'';
     $('toolbody').innerHTML=`<div class="split-work"><div class="work-box"><div class="box-label">1. Select File(s)</div><div class="fields">${fileinput(multi?'Choose Multiple Files':'Choose File','file',multi,acc)}${opt}</div><div id="fileList" class="muted" style="font-size:12px;margin-top:6px">No file chosen yet.</div><div class="tool-actions"><button class="primary" id="runPdfBtn">Process &amp; Download</button></div></div><div class="work-box"><div class="box-label">2. Status</div><div class="result" id="out">Upload your file(s) and click Process &amp; Download.</div></div></div>`;
-    $('file').onchange=e=>{selectedFiles=[...e.target.files];$('fileList').innerHTML=selectedFiles.map((f,i)=>`${i+1}. ${f.name} (${(f.size/1024).toFixed(1)} KB)`).join('<br>')||'No file chosen.'};
+    $('file').onchange=e=>{
+      selectedFiles=[...e.target.files];
+      const list=$('fileList');list.replaceChildren();
+      if(!selectedFiles.length){list.textContent='No file chosen.';return}
+      selectedFiles.forEach((file,i)=>{
+        const row=document.createElement('div');
+        row.textContent=`${i+1}. ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+        list.appendChild(row);
+      });
+    };
     $('runPdfBtn').onclick=()=>runPdf(id);
   }
   else{
@@ -386,11 +442,12 @@ function textLive(id){
     const ph=($('ph').value||'').replace(/\D/g,''),msg=encodeURIComponent($('msg').value||'');
     const link=`https://wa.me/${ph}${msg?'?text='+msg:''}`;
     out.textContent=link;
-    qr.innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}" alt="QR" style="border-radius:10px;border:1px solid var(--line)">`;
+    if(ph.length<8||ph.length>15){qr.textContent='Enter a valid phone number with country code.'}
+    else renderLocalQr(link,qr,160);
   }else if(id==='qr'){
     const q=$('q').value||'https://themaxtool.com';
     out.textContent=q;
-    qr.innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(q)}" alt="QR" style="border-radius:10px;border:1px solid var(--line)">`;
+    renderLocalQr(q,qr,190);
   }else if(id==='json'){
     try{out.textContent=JSON.stringify(JSON.parse($('t').value||'{}'),null,2)}catch(e){out.textContent='Invalid JSON: '+e.message}
   }else if(id==='base64'){
@@ -401,10 +458,10 @@ function textLive(id){
     const c=$('c').value;out.textContent=`HEX: ${c.toUpperCase()}`;
     qr.innerHTML=`<div style="height:54px;border-radius:10px;background:${c};border:1px solid var(--line)"></div>`;
   }else if(id==='password'){
-    const len=Math.min(64,Math.max(6,n('len')||16));
+    const len=Math.min(64,Math.max(8,Math.floor(n('len')||16)));
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'+($('sym').value==='Yes'?'!@#$%^&*_-+=':'');
-    let p='';for(let i=0;i<len;i++)p+=chars[Math.floor(Math.random()*chars.length)];
-    out.textContent=p;
+    try{out.textContent=secureRandomString(len,chars)}
+    catch(err){out.textContent=err.message}
   }else if(id==='words'){
     const t=($('t').value||'').trim(),w=t?t.split(/\s+/).length:0;
     out.textContent=`Words: ${w}\nCharacters: ${t.length}\nCharacters (no spaces): ${t.replace(/\s/g,'').length}\nReading Time: ~${Math.max(1,Math.ceil(w/200))} min`;
