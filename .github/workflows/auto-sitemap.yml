@@ -41,7 +41,7 @@ jobs:
               if 'name="robots"' in html and "noindex" in html:
                   continue
               pages.append(page)
-          pages.sort(key=lambda p: p.name.lower())
+          pages.sort(key=lambda p: (p.name != "index.html", p.name.lower()))
           pages.sort(key=lambda p: (p.name != "index.html", p.name.lower()))
 
           for page in pages:
