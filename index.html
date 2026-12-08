@@ -172,7 +172,50 @@ const tools=[
 ['Password Generator','Security','🔐','Generate strong random passwords','password','/password-generator-guide.html'],
 ['Word Counter','Text','T','Live words, characters & reading time','words','/unit-converter-word-counter-color-picker-guide.html']
 ];const cats=['All','PDF','Finance','Image','Student','Business','Everyday','Developer','Security','Text'];
-let active='All',current='',favs=JSON.parse(localStorage.getItem('tmt-favs')||'[]'),recent=JSON.parse(localStorage.getItem('tmt-recent')||'[]'),selectedFiles=[],latestBlob=null,latestFilename='themaxtool-output',libsLoaded=false;
+const hiCats={All:'सभी',PDF:'PDF',Finance:'फाइनेंस',Image:'इमेज',Student:'स्टूडेंट',Business:'बिज़नेस',Everyday:'रोज़मर्रा',Developer:'डेवलपर',Security:'सुरक्षा',Text:'टेक्स्ट'};
+const hiTools={
+pdfedit:['PDF एडिटर','PDF में टेक्स्ट जोड़ें या संपादित करें, साइन करें और हाइलाइट करें'],
+passport:['पासपोर्ट फोटो मेकर','फॉर्म फोटो और 4x6 या A4 प्रिंट शीट बनाएं'],
+compress:['इमेज कंप्रेसर','फोटो को 20KB, 50KB या 100KB के लक्ष्य तक छोटा करें'],
+signature:['सिग्नेचर रिसाइज़र','परीक्षा फॉर्म के लिए सिग्नेचर का आकार बदलें'],
+pdfmerge:['PDF मर्ज','कई PDF फाइलों को एक फाइल में जोड़ें'],
+pdfsplit:['PDF स्प्लिट','PDF से चुने हुए पेज निकालें'],
+pdfrotate:['PDF रोटेट','PDF पेज को 90°, 180° या 270° घुमाएं'],
+pdftojpg:['PDF पेज से JPG','PDF के पहले पेज को JPG इमेज में बदलें'],
+imgtopdf:['JPG / PNG से PDF','इमेज को एक PDF फाइल में बदलें'],
+gst:['GST कैलकुलेटर','CGST, SGST और IGST की गणना'],
+emi:['EMI कैलकुलेटर','लोन की मासिक किस्त और ब्याज का अनुमान'],
+sip:['SIP कैलकुलेटर','निवेश की अनुमानित वैल्यू और रिटर्न'],
+fd:['FD कैलकुलेटर','फिक्स्ड डिपॉजिट की मैच्योरिटी और ब्याज'],
+rd:['RD कैलकुलेटर','रिकरिंग डिपॉजिट की मैच्योरिटी का अनुमान'],
+salary:['इन-हैंड सैलरी','PF और कटौतियों के बाद मासिक सैलरी'],
+profit:['लाभ, हानि और छूट','सेलिंग प्राइस, मार्जिन और डिस्काउंट'],
+wordsnum:['नंबर से शब्द (INR)','रुपये की राशि को शब्दों में बदलें'],
+resize:['इमेज रिसाइज़र','इमेज की चौड़ाई और ऊंचाई बदलें'],
+convert:['JPG ↔ PNG कन्वर्टर','इमेज फॉर्मेट बदलें'],
+attendance:['अटेंडेंस कैलकुलेटर','75% अटेंडेंस और बाकी क्लास का हिसाब'],
+cgpa:['CGPA से प्रतिशत','CGPA को प्रतिशत में बदलें'],
+percent:['प्रतिशत कैलकुलेटर','अंक और प्रतिशत में बदलाव की गणना'],
+age:['उम्र कैलकुलेटर','साल, महीने और दिन में सटीक उम्र'],
+whatsapp:['WhatsApp लिंक मेकर','सीधा wa.me चैट लिंक और QR बनाएं'],
+qr:['QR कोड जनरेटर','URL या टेक्स्ट से QR कोड बनाएं'],
+unit:['यूनिट कन्वर्टर','kg, km, cm, तापमान और टन बदलें'],
+json:['JSON फॉर्मेटर','JSON को सुंदर बनाएं और वैलिडेट करें'],
+base64:['Base64 एनकोडर / डिकोडर','Base64 टेक्स्ट को एनकोड या डिकोड करें'],
+url:['URL एनकोडर / डिकोडर','URL टेक्स्ट को एनकोड या डिकोड करें'],
+color:['कलर पिकर','रंग चुनें और HEX कोड कॉपी करें'],
+password:['पासवर्ड जनरेटर','मजबूत रैंडम पासवर्ड बनाएं'],
+words:['वर्ड काउंटर','शब्द, अक्षर और पढ़ने का अनुमानित समय']
+};
+const hiLabels={'Amount (₹)':'राशि (₹)','GST %':'GST दर %','Mode':'तरीका','Loan Amount (₹)':'लोन राशि (₹)','Interest % / year':'वार्षिक ब्याज %','Tenure (Years)':'अवधि (साल)','Monthly SIP (₹)':'मासिक SIP (₹)','Expected Return % / year':'अनुमानित वार्षिक रिटर्न %','Years':'साल','Deposit Amount (₹)':'जमा राशि (₹)','Monthly Deposit (₹)':'मासिक जमा (₹)','Months':'महीने','Gross Monthly Salary (₹)':'मासिक ग्रॉस सैलरी (₹)','Monthly Deductions (₹)':'मासिक कटौती (₹)','Cost Price (₹)':'लागत मूल्य (₹)','Selling Price (₹)':'बिक्री मूल्य (₹)','Discount %':'छूट %','Total Classes':'कुल क्लास','Attended Classes':'अटेंड की गई क्लास','Required %':'जरूरी प्रतिशत','CGPA':'CGPA','Multiplier':'मल्टीप्लायर','Value':'मान','Convert':'कन्वर्जन','Invoice Amount (₹)':'इनवॉइस राशि (₹)','Choose File':'फाइल चुनें','Choose Multiple Files':'कई फाइलें चुनें','URL or Text for QR Code':'QR के लिए URL या टेक्स्ट','Phone with Country Code':'कंट्री कोड सहित फोन नंबर','Pre-filled Message':'पहले से लिखा संदेश','Length':'लंबाई','Include Symbols':'सिंबल शामिल करें','Pick Color':'रंग चुनें','Type or Paste Text':'टेक्स्ट लिखें या पेस्ट करें','Paste JSON':'JSON पेस्ट करें','Input Text':'इनपुट टेक्स्ट'};
+const hiOptions={'Add GST':'GST जोड़ें','Remove GST':'GST हटाएं','Yes':'हाँ','No':'नहीं','Encode':'एनकोड','Decode':'डिकोड','kg to g':'kg से g','g to kg':'g से kg','km to m':'km से m','m to cm':'m से cm','cm to mm':'cm से mm','C to F':'°C से °F','F to C':'°F से °C','tonnes to kg':'टन से kg'};
+const hiStat={'Total Amount':'कुल राशि','Base Amount':'मूल राशि','Total GST':'कुल GST','Monthly EMI':'मासिक EMI','Principal':'मूलधन','Total Interest':'कुल ब्याज','Total Payable':'कुल भुगतान','Estimated Value':'अनुमानित वैल्यू','Invested':'कुल निवेश','Est. Returns':'अनुमानित रिटर्न','Maturity Amount':'मैच्योरिटी राशि','Interest Earned':'अर्जित ब्याज','Maturity Value':'मैच्योरिटी वैल्यू','Total Deposit':'कुल जमा','Monthly In-Hand':'मासिक इन-हैंड','Annual CTC':'वार्षिक CTC','Annual Take-Home':'वार्षिक टेक-होम','Current Attendance':'मौजूदा अटेंडेंस','Status':'स्थिति','Percentage':'प्रतिशत','Exact Age':'सटीक उम्र','Total Days':'कुल दिन','Converted Value':'बदला हुआ मान','Amount in Words':'शब्दों में राशि','Formatted INR':'फॉर्मेट की गई राशि'};
+function toolName(t){return currentLang==='hi'?(hiTools[t[4]]?.[0]||t[0]):t[0]}
+function toolDesc(t){return currentLang==='hi'?(hiTools[t[4]]?.[1]||t[3]):t[3]}
+function labelText(value){return currentLang==='hi'?(hiLabels[value]||value):value}
+function optionText(value){return currentLang==='hi'?(hiOptions[value]||value):value}
+
+let active='All',current='',favs=JSON.parse(localStorage.getItem('tmt-favs')||'[]'),recent=JSON.parse(localStorage.getItem('tmt-recent')||'[]'),selectedFiles=[],latestBlob=null,latestFilename='themaxtool-output',libsLoaded=false,currentLang=localStorage.getItem('tmt-lang')==='hi'?'hi':'en';
 
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load required library'));document.head.appendChild(s)})}
 let qrLibraryPromise=null;
@@ -225,13 +268,13 @@ function drawCoverImage(ctx,img,x,y,w,h){
 }
 async function ensurePdfLibs(){if(libsLoaded)return;await Promise.all([loadScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';libsLoaded=true}
 
-function renderRecent(){const wrap=$('recentWrap'),valid=recent.map(id=>tools.find(t=>t[4]===id)).filter(Boolean).slice(0,5);if(!valid.length){wrap.classList.add('hidden');return}wrap.classList.remove('hidden');wrap.innerHTML=`<span style="font-size:12px;color:var(--muted);align-self:center;font-weight:700">🕒 Recent:</span>`+valid.map(t=>`<button class="recent-pill" data-open="${t[4]}">${t[2]} ${t[0]}</button>`).join('')}
+function renderRecent(){const wrap=$('recentWrap'),valid=recent.map(id=>tools.find(t=>t[4]===id)).filter(Boolean).slice(0,5);if(!valid.length){wrap.classList.add('hidden');return}wrap.classList.remove('hidden');wrap.innerHTML=`<span style="font-size:12px;color:var(--muted);align-self:center;font-weight:700">🕒 Recent:</span>`+valid.map(t=>`<button class="recent-pill" data-open="${t[4]}">${t[2]} ${toolName(t)}</button>`).join('')}
 
 function render(){
-  $('cats').innerHTML=cats.map(c=>`<button class="cat ${active===c?'active':''}" data-cat="${c}">${c}</button>`).join('')+`<button class="cat ${active==='Favorites'?'active':''}" data-cat="Favorites">★ Favorites (${favs.length})</button>`;
+  $('cats').innerHTML=cats.map(c=>`<button class="cat ${active===c?'active':''}" data-cat="${c}">${currentLang==='hi'?(hiCats[c]||c):c}</button>`).join('')+`<button class="cat ${active==='Favorites'?'active':''}" data-cat="Favorites">${currentLang==='hi'?'★ पसंदीदा':'★ Favorites'} (${favs.length})</button>`;
   let q=$('search').value.toLowerCase().trim();
   let list=tools.filter(t=>(active==='All'||(active==='Favorites'?favs.includes(t[4]):t[1]===active))&&t.join(' ').toLowerCase().includes(q));
-  $('grid').innerHTML=list.map(t=>{const isFav=favs.includes(t[4]);return `<div class="card ${current===t[4]?'active-card':''}" data-id="${t[4]}"><button class="star-btn ${isFav?'starred':''}" data-fav="${t[4]}">${isFav?'★':'☆'}</button><div class="ico">${t[2]}</div><h3>${t[0]}</h3><p>${t[3]}</p><span class="tag">${t[4]==='pdfedit'?'Launch Full Editor ↗':'Open live preview →'}</span></div>`}).join('');
+  $('grid').innerHTML=list.map(t=>{const isFav=favs.includes(t[4]);return `<div class="card ${current===t[4]?'active-card':''}" data-id="${t[4]}"><button class="star-btn ${isFav?'starred':''}" data-fav="${t[4]}">${isFav?'★':'☆'}</button><div class="ico">${t[2]}</div><h3>${toolName(t)}</h3><p>${toolDesc(t)}</p><span class="tag">${currentLang==='hi'?(t[4]==='pdfedit'?'पूरा एडिटर खोलें ↗':'लाइव प्रीव्यू खोलें →'):(t[4]==='pdfedit'?'Launch Full Editor ↗':'Open live preview →')}</span></div>`}).join('');
   $('empty').classList.toggle('hidden',list.length>0);renderRecent();
 }
 
@@ -242,16 +285,16 @@ $('search').oninput=render;$('searchbtn').onclick=render;document.querySelectorA
 $('close').onclick=()=>{$('toolarea').classList.remove('open');current='';history.replaceState(null,'',location.pathname);render()};
 $('shareToolBtn').onclick=()=>{navigator.clipboard.writeText(`${location.origin}/?tool=${current}`).then(()=>{const o=$('shareToolBtn').textContent;$('shareToolBtn').textContent='✓ Copied!';setTimeout(()=>$('shareToolBtn').textContent=o,1500)})};
 
-function fld(l,id,t='number',v='',ex=''){return `<label class="field">${l}<input id="${id}" type="${t}" value="${v}" ${ex}></label>`}
-function sel(l,id,o){return `<label class="field">${l}<select id="${id}">${o.map(x=>`<option value="${x}">${x}</option>`).join('')}</select></label>`}
-function area(l,id,ph=''){return `<label class="field full">${l}<textarea id="${id}" placeholder="${ph}"></textarea></label>`}
+function fld(l,id,t='number',v='',ex=''){return `<label class="field">${labelText(l)}<input id="${id}" type="${t}" value="${v}" ${ex}></label>`}
+function sel(l,id,o){return `<label class="field">${labelText(l)}<select id="${id}">${o.map(x=>`<option value="${x}">${optionText(x)}</option>`).join('')}</select></label>`}
+function area(l,id,ph=''){return `<label class="field full">${labelText(l)}<textarea id="${id}" placeholder="${ph}"></textarea></label>`}
 function n(id){return Number($(id)?.value||0)}
 function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full">${l}<input id="${id}" type="file" accept="${a}" ${m?'multiple':''}></label>`}function openTool(id){
   if(id==='pdfedit'){location.href='/pdf-editor.html';return}
   let t=tools.find(x=>x[4]===id);if(!t)return;
   current=id;selectedFiles=[];latestBlob=null;
   recent=[id,...recent.filter(x=>x!==id)].slice(0,5);localStorage.setItem('tmt-recent',JSON.stringify(recent));
-  render();$('tooltitle').textContent=t[0];$('tooldesc').textContent=t[3];
+  render();$('tooltitle').textContent=toolName(t);$('tooldesc').textContent=toolDesc(t);
   const fp=$('fullPageBtn');if(t[5]){fp.href=t[5];fp.classList.remove('hidden')}else fp.classList.add('hidden');
   history.replaceState(null,'',`?tool=${id}`);$('toolarea').classList.add('open');if(window.gtag)gtag('event','tool_opened',{tool_name:id});
 
@@ -328,7 +371,7 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full">${l}
   }
   $('toolarea').scrollIntoView({behavior:'smooth',block:'nearest'});
 }function statBox(items){
-  return `<div class="stat-grid">${items.map((x,i)=>`<div class="stat-card ${i===0?'highlight':''}"><div class="stat-lbl">${x[0]}</div><div class="stat-val">${x[1]}</div></div>`).join('')}</div>`;
+  return `<div class="stat-grid">${items.map((x,i)=>`<div class="stat-card ${i===0?'highlight':''}"><div class="stat-lbl">${currentLang==='hi'?(hiStat[x[0]]||x[0]):x[0]}</div><div class="stat-val">${x[1]}</div></div>`).join('')}</div>`;
 }
 
 function calcLive(id){
@@ -522,14 +565,26 @@ $('theme').onclick=()=>{
 };
 if(localStorage.getItem('tmt-theme')==='dark')document.documentElement.dataset.theme='dark';
 
-$('lang').onchange=e=>{
-  const hi=e.target.value==='hi';
+function applyLanguage(){
+  const hi=currentLang==='hi';
+  $('lang').value=currentLang;
   $('eyebrow').textContent=hi?'🇮🇳 भारत में निर्मित। पूरी दुनिया के लिए तैयार।':'🇮🇳 Made for India. Ready for the world.';
   $('headline').innerHTML=hi?'रोज़मर्रा के टूल्स।<br><span class="grad">अब सबके लिए बेहद आसान।</span>':'Everyday tools.<br><span class="grad">Made simple for everyone.</span>';
+  $('subhead').textContent=hi?'PDF, फोटो, GST, EMI, SIP, अटेंडेंस और इमेज टूल्स — आसान निर्देशों और लाइव प्रीव्यू के साथ।':'PDF, photo, GST, EMI, SIP, attendance and image tools — with clear instructions and live preview.';
+  $('search').placeholder=hi?'32 टूल्स खोजें — PDF, फोटो, GST, इमेज, अटेंडेंस...':'Search 32 tools — PDF, Photo, GST, Image, Attendance...';
+  $('searchbtn').textContent=hi?'खोजें':'Search';
   $('popular').textContent=hi?'सभी टूल्स देखें':'Explore all tools';
-};
+  $('tooltitle').textContent=current&&tools.find(t=>t[4]===current)?toolName(tools.find(t=>t[4]===current)):'Tool';
+  if(current){const t=tools.find(x=>x[4]===current);if(t)$('tooldesc').textContent=toolDesc(t)}
+  $('shareToolBtn').textContent=hi?'लिंक शेयर करें':'🔗 Share Link';
+  $('close').setAttribute('aria-label',hi?'टूल बंद करें':'Close tool');
+  const live=document.querySelector('.live-pill');if(live)live.innerHTML='<span class="live-dot"></span>'+(hi?'लाइव प्रीव्यू':'LIVE PREVIEW');
+  const note=document.querySelector('.tool-note');if(note)note.innerHTML=hi?'<span>🔒 <b>गोपनीयता:</b> फाइल और गणना आपके ब्राउज़र में प्रोसेस होती है।</span><span>⚖️ <b>उचित उपयोग:</b> केवल अधिकृत निजी और व्यावसायिक काम के लिए।</span>':'<span>🔒 <b>Privacy:</b> Files & calculations run locally in your browser.</span><span>⚖️ <b>Fair Use:</b> For authorized personal & business use only.</span>';
+  render();
+}
+$('lang').onchange=e=>{currentLang=e.target.value;localStorage.setItem('tmt-lang',currentLang);applyLanguage()};
 
-render();
+applyLanguage();
 const startTool=new URLSearchParams(location.search).get('tool');
 if(startTool)openTool(startTool);
 </script>
