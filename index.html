@@ -199,7 +199,7 @@ function wordsUnderThousand(value){
 }
 function numberToIndianWords(value){
   if(!Number.isFinite(value))return 'Enter a valid amount';
-  const negative=value<0,abs=Math.abs(value),rupees=Math.floor(abs),paise=Math.round((abs-rupees)*100);
+  const negative=value<0,totalPaise=Math.round(Math.abs(value)*100),rupees=Math.floor(totalPaise/100),paise=totalPaise%100;
   if(rupees>9999999999)return 'Amount exceeds the supported range (up to 999 crore)';
   if(rupees===0&&!paise)return 'Zero rupees only';
   const groups=[[10000000,'crore'],[100000,'lakh'],[1000,'thousand'],[100,'hundred']];
