@@ -268,7 +268,7 @@ function drawCoverImage(ctx,img,x,y,w,h){
 }
 async function ensurePdfLibs(){if(libsLoaded)return;await Promise.all([loadScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';libsLoaded=true}
 
-function renderRecent(){const wrap=$('recentWrap'),valid=recent.map(id=>tools.find(t=>t[4]===id)).filter(Boolean).slice(0,5);if(!valid.length){wrap.classList.add('hidden');return}wrap.classList.remove('hidden');wrap.innerHTML=`<span style="font-size:12px;color:var(--muted);align-self:center;font-weight:700">🕒 Recent:</span>`+valid.map(t=>`<button class="recent-pill" data-open="${t[4]}">${t[2]} ${toolName(t)}</button>`).join('')}
+function renderRecent(){const wrap=$('recentWrap'),valid=recent.map(id=>tools.find(t=>t[4]===id)).filter(Boolean).slice(0,5);if(!valid.length){wrap.classList.add('hidden');return}wrap.classList.remove('hidden');wrap.innerHTML=`<span style="font-size:12px;color:var(--muted);align-self:center;font-weight:700">${currentLang==='hi'?'🕒 हाल ही में:':'🕒 Recent:'}</span>`+valid.map(t=>`<button class="recent-pill" data-open="${t[4]}">${t[2]} ${toolName(t)}</button>`).join('')}
 
 function render(){
   $('cats').innerHTML=cats.map(c=>`<button class="cat ${active===c?'active':''}" data-cat="${c}">${currentLang==='hi'?(hiCats[c]||c):c}</button>`).join('')+`<button class="cat ${active==='Favorites'?'active':''}" data-cat="Favorites">${currentLang==='hi'?'★ पसंदीदा':'★ Favorites'} (${favs.length})</button>`;
@@ -574,6 +574,10 @@ function applyLanguage(){
   $('search').placeholder=hi?'32 टूल्स खोजें — PDF, फोटो, GST, इमेज, अटेंडेंस...':'Search 32 tools — PDF, Photo, GST, Image, Attendance...';
   $('searchbtn').textContent=hi?'खोजें':'Search';
   $('popular').textContent=hi?'सभी टूल्स देखें':'Explore all tools';
+  $('fullPageBtn').textContent=hi?'पूरा पेज खोलें ↗':'Open Full Page ↗';
+  $('empty').textContent=hi?'कोई मिलते-जुलते टूल नहीं मिले।':'No matching tools found.';
+  const sectionHint=document.querySelector('#tools .head .muted');if(sectionHint)sectionHint.textContent=hi?'किसी कार्ड पर टैप करके टूल खोलें या ☆ दबाकर पसंदीदा में जोड़ें।':'Click any card to launch its live preview workspace, or tap ☆ to save favorites.';
+  const trust=document.querySelector('.trust');if(trust)trust.innerHTML=hi?'<span><b>✓</b> PDF एडिटिंग टूल्स</span><span><b>✓</b> पासपोर्ट प्रिंट शीट</span><span><b>✓</b> मुफ्त टूल्स</span><span><b>✓</b> ब्राउज़र में फाइल प्रोसेसिंग</span>':'<span><b>✓</b> PDF editing tools</span><span><b>✓</b> Passport print sheets</span><span><b>✓</b> Free tools</span><span><b>✓</b> Browser-based file processing</span>';
   $('tooltitle').textContent=current&&tools.find(t=>t[4]===current)?toolName(tools.find(t=>t[4]===current)):'Tool';
   if(current){const t=tools.find(x=>x[4]===current);if(t)$('tooldesc').textContent=toolDesc(t)}
   $('shareToolBtn').textContent=hi?'लिंक शेयर करें':'🔗 Share Link';
