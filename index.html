@@ -273,7 +273,7 @@ function renderRecent(){const wrap=$('recentWrap'),valid=recent.map(id=>tools.fi
 function render(){
   $('cats').innerHTML=cats.map(c=>`<button class="cat ${active===c?'active':''}" data-cat="${c}">${currentLang==='hi'?(hiCats[c]||c):c}</button>`).join('')+`<button class="cat ${active==='Favorites'?'active':''}" data-cat="Favorites">${currentLang==='hi'?'★ पसंदीदा':'★ Favorites'} (${favs.length})</button>`;
   let q=$('search').value.toLowerCase().trim();
-  let list=tools.filter(t=>(active==='All'||(active==='Favorites'?favs.includes(t[4]):t[1]===active))&&t.join(' ').toLowerCase().includes(q));
+  let list=tools.filter(t=>(active==='All'||(active==='Favorites'?favs.includes(t[4]):t[1]===active))&&(t.join(' ')+' '+toolName(t)+' '+toolDesc(t)).toLowerCase().includes(q));
   $('grid').innerHTML=list.map(t=>{const isFav=favs.includes(t[4]);return `<div class="card ${current===t[4]?'active-card':''}" data-id="${t[4]}"><button class="star-btn ${isFav?'starred':''}" data-fav="${t[4]}">${isFav?'★':'☆'}</button><div class="ico">${t[2]}</div><h3>${toolName(t)}</h3><p>${toolDesc(t)}</p><span class="tag">${currentLang==='hi'?(t[4]==='pdfedit'?'पूरा एडिटर खोलें ↗':'लाइव प्रीव्यू खोलें →'):(t[4]==='pdfedit'?'Launch Full Editor ↗':'Open live preview →')}</span></div>`}).join('');
   $('empty').classList.toggle('hidden',list.length>0);renderRecent();
 }
@@ -285,11 +285,11 @@ $('search').oninput=render;$('searchbtn').onclick=render;document.querySelectorA
 $('close').onclick=()=>{$('toolarea').classList.remove('open');current='';history.replaceState(null,'',location.pathname);render()};
 $('shareToolBtn').onclick=()=>{navigator.clipboard.writeText(`${location.origin}/?tool=${current}`).then(()=>{const o=$('shareToolBtn').textContent;$('shareToolBtn').textContent='✓ Copied!';setTimeout(()=>$('shareToolBtn').textContent=o,1500)})};
 
-function fld(l,id,t='number',v='',ex=''){return `<label class="field">${labelText(l)}<input id="${id}" type="${t}" value="${v}" ${ex}></label>`}
-function sel(l,id,o){return `<label class="field">${labelText(l)}<select id="${id}">${o.map(x=>`<option value="${x}">${optionText(x)}</option>`).join('')}</select></label>`}
-function area(l,id,ph=''){return `<label class="field full">${labelText(l)}<textarea id="${id}" placeholder="${ph}"></textarea></label>`}
+function fld(l,id,t='number',v='',ex=''){return `<label class="field" data-label="${l}">${labelText(l)}<input id="${id}" type="${t}" value="${v}" ${ex}></label>`}
+function sel(l,id,o){return `<label class="field" data-label="${l}">${labelText(l)}<select id="${id}">${o.map(x=>`<option value="${x}" data-label="${x}">${optionText(x)}</option>`).join('')}</select></label>`}
+function area(l,id,ph=''){return `<label class="field full" data-label="${l}">${labelText(l)}<textarea id="${id}" placeholder="${ph}"></textarea></label>`}
 function n(id){return Number($(id)?.value||0)}
-function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full">${l}<input id="${id}" type="file" accept="${a}" ${m?'multiple':''}></label>`}function openTool(id){
+function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full" data-label="${l}">${labelText(l)}<input id="${id}" type="file" accept="${a}" ${m?'multiple':''}></label>`}function openTool(id){
   if(id==='pdfedit'){location.href='/pdf-editor.html';return}
   let t=tools.find(x=>x[4]===id);if(!t)return;
   current=id;selectedFiles=[];latestBlob=null;
@@ -371,7 +371,7 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full">${l}
   }
   $('toolarea').scrollIntoView({behavior:'smooth',block:'nearest'});
 }function statBox(items){
-  return `<div class="stat-grid">${items.map((x,i)=>`<div class="stat-card ${i===0?'highlight':''}"><div class="stat-lbl">${currentLang==='hi'?(hiStat[x[0]]||x[0]):x[0]}</div><div class="stat-val">${x[1]}</div></div>`).join('')}</div>`;
+  return `<div class="stat-grid">${items.map((x,i)=>`<div class="stat-card ${i===0?'highlight':''}"><div class="stat-lbl" data-label="${x[0]}">${currentLang==='hi'?(hiStat[x[0]]||x[0]):x[0]}</div><div class="stat-val">${x[1]}</div></div>`).join('')}</div>`;
 }
 
 function calcLive(id){
@@ -580,6 +580,9 @@ function applyLanguage(){
   $('close').setAttribute('aria-label',hi?'टूल बंद करें':'Close tool');
   const live=document.querySelector('.live-pill');if(live)live.innerHTML='<span class="live-dot"></span>'+(hi?'लाइव प्रीव्यू':'LIVE PREVIEW');
   const note=document.querySelector('.tool-note');if(note)note.innerHTML=hi?'<span>🔒 <b>गोपनीयता:</b> फाइल और गणना आपके ब्राउज़र में प्रोसेस होती है।</span><span>⚖️ <b>उचित उपयोग:</b> केवल अधिकृत निजी और व्यावसायिक काम के लिए।</span>':'<span>🔒 <b>Privacy:</b> Files & calculations run locally in your browser.</span><span>⚖️ <b>Fair Use:</b> For authorized personal & business use only.</span>';
+  document.querySelectorAll('#toolbody label[data-label]').forEach(el=>{const node=[...el.childNodes].find(n=>n.nodeType===3);if(node)node.nodeValue=labelText(el.dataset.label)});
+  document.querySelectorAll('#toolbody option[data-label]').forEach(el=>el.textContent=optionText(el.dataset.label));
+  document.querySelectorAll('#liveStats .stat-lbl[data-label]').forEach(el=>el.textContent=hi?(hiStat[el.dataset.label]||el.dataset.label):el.dataset.label);
   render();
 }
 $('lang').onchange=e=>{currentLang=e.target.value;localStorage.setItem('tmt-lang',currentLang);applyLanguage()};
