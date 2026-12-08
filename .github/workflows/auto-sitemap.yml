@@ -33,10 +33,15 @@ jobs:
           root = Element(ns + "urlset")
           today = date.today().isoformat()
 
-          pages = sorted(
-              p for p in Path(".").glob("*.html")
-              if p.is_file() and not p.name.startswith("_")
-          )
+          pages = []
+          for page in Path(".").glob("*.html"):
+              if not page.is_file() or page.name.startswith("_"):
+                  continue
+              html = page.read_text(encoding="utf-8").lower()
+              if 'name="robots"' in html and "noindex" in html:
+                  continue
+              pages.append(page)
+          pages.sort(key=lambda p: p.name.lower())
           pages.sort(key=lambda p: (p.name != "index.html", p.name.lower()))
 
           for page in pages:
